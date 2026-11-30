@@ -1,0 +1,461 @@
+<header class="top gut">
+  <div class="brand"><b>Tree of Life</b>
+    <div class="grp"><button class="ghost" type="button" id="open-search">Search</button><button class="ghost" type="button" id="open-backup">Backup</button></div>
+  </div>
+</header>
+
+<div class="main" id="main" data-view="home">
+  <section class="pane home gut" aria-label="Directory">
+    <button type="button" id="open-list"><span>Task list: everything not done</span><small id="n-open"></small></button>
+    <h2>Inbox: not in a project yet</h2>
+    <ul id="inbox"></ul>
+    <p class="empty" id="inbox-empty" hidden>Inbox is empty. Anything you add below lands here.</p>
+    <h2>Projects</h2>
+    <ul id="projects"></ul>
+    <p class="empty" id="proj-empty" hidden>No projects yet.</p>
+    <button class="ghost" type="button" id="new-proj" style="align-self:flex-start">+ New project</button>
+    <p class="hint">Tap an Inbox item to describe it or move it into a project. Tap a project to open its canvas.</p>
+  </section>
+
+  <section class="pane canvas" aria-label="Project canvas">
+    <div class="bar gut">
+      <button class="ghost" type="button" id="back">&lsaquo; Projects</button>
+      <span class="ptitle" id="ptitle"></span>
+      <div class="seg" role="group" aria-label="One finger does">
+        <button type="button" data-tool="move" aria-pressed="true">Move</button>
+        <button type="button" data-tool="pan" aria-pressed="false">Pan</button>
+        <button type="button" data-tool="select" aria-pressed="false">Select</button>
+      </div>
+      <button class="ghost" type="button" id="z-out" aria-label="Zoom out">&minus;</button>
+      <button class="ghost" type="button" id="z-in" aria-label="Zoom in">+</button>
+      <button class="ghost" type="button" id="fit">Fit</button>
+      <button class="ghost" type="button" id="tidy">Tidy</button>
+      <button class="ghost" type="button" id="undo" disabled>Undo</button>
+      <button class="ghost" type="button" id="add-here">+ Card</button>
+    </div>
+    <div class="board" id="board">
+      <div class="world" id="world"><svg class="links" id="links" aria-hidden="true"></svg></div>
+      <div class="marquee" id="marquee" hidden></div>
+      <p class="note gut" id="note"></p>
+      <div class="selbar gut" id="selbar" hidden>
+        <span id="sel-n"></span>
+        <button class="ghost" type="button" id="sel-edit">Edit</button>
+        <button class="ghost" type="button" id="sel-done">Done</button>
+        <button class="ghost" type="button" id="sel-arch">Archive</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane tl" id="p-list" aria-label="Task list">
+    <div class="bar gut">
+      <button class="ghost tl-back" type="button">&lsaquo; Projects</button>
+      <span class="ptitle">Task list</span>
+      <select class="field sortsel" id="sort" aria-label="Sort by"><option value="project">By project</option><option value="due">Due date</option><option value="crit">Critical first</option><option value="new">Newest</option><option value="az">A to Z</option></select>
+    </div>
+    <div class="tl-body gut" id="tl-body"></div>
+  </section>
+
+  <section class="pane tl" id="p-search" aria-label="Search">
+    <div class="bar gut">
+      <button class="ghost tl-back" type="button">&lsaquo; Projects</button>
+      <input class="field" id="q" type="search" autocomplete="off" placeholder="Search titles and descriptions" aria-label="Search">
+    </div>
+    <div class="sbar gut" id="sf" role="group" aria-label="Show">
+      <button type="button" data-sf="all" aria-pressed="true">Everything</button>
+      <button type="button" data-sf="open" aria-pressed="false">Open</button>
+      <button type="button" data-sf="done" aria-pressed="false">Done</button>
+      <button type="button" data-sf="arch" aria-pressed="false">Archived</button>
+    </div>
+    <div class="tl-body gut" id="sr-body"></div>
+  </section>
+</div>
+
+<footer class="dock gut">
+  <form class="capture" id="cap-form">
+    <input class="field" id="cap" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Type a task or note, then Enter" aria-label="New task or note">
+    <button class="primary" type="submit">Add</button>
+  </form>
+</footer>
+
+<div class="toast" id="toast" role="status"><span id="toast-t"></span><button type="button" id="toast-undo" hidden>Undo</button></div>
+
+<div id="sheet-wrap">
+  <button class="scrim" type="button" id="scrim" aria-label="Close" tabindex="-1"></button>
+  <form class="sheet gut" id="sheet" role="dialog" aria-label="Edit card">
+    <label>Title<input class="field" id="s-title" type="text" maxlength="200" autocomplete="off"></label>
+    <label>Description<textarea class="field" id="s-notes" placeholder="Optional. Line breaks are kept."></textarea></label>
+    <div class="two" id="s-task-only"><label>Due date<input class="field" id="s-due" type="date"></label><label class="chk"><input type="checkbox" id="s-crit"> Critical</label></div>
+    <label>Type<select class="field" id="s-kind"><option value="task">Task</option><option value="sub">Sub-project</option><option value="project">Project</option></select></label>
+    <label id="s-parent-l">Inside<select class="field" id="s-parent"></select></label>
+    <div class="acts">
+      <button class="ghost" type="button" id="s-done">Mark done</button>
+      <button class="ghost" type="button" id="s-arch">Archive</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+
+<div id="backup-wrap">
+  <button class="scrim" type="button" id="b-scrim" aria-label="Close" tabindex="-1"></button>
+  <div class="sheet gut" role="dialog" aria-label="Backup">
+    <p class="info"><b>Backup.</b> Your tasks are stored only on this device, encrypted with your passphrase. A backup file is the same encrypted data, so it is safe to keep in Files or iCloud Drive. Opening it needs your passphrase.</p>
+    <p class="info" id="b-info"></p>
+    <div class="acts">
+      <button class="ghost" type="button" id="b-export">Save a backup file</button>
+      <button class="ghost" type="button" id="b-import">Restore from a file</button>
+    </div>
+    <p class="info">Restoring replaces everything on this device with the file's contents.</p>
+    <input type="file" id="b-file" accept="application/json,.json" hidden>
+  </div>
+</div>
+
+<div class="gate gut" id="gate">
+  <form id="gate-form">
+    <h1 id="g-title">Tree of Life</h1>
+    <p id="g-text">Opening&hellip;</p>
+    <label id="g-l1" hidden>Passphrase<input class="field" id="g-pass" type="password" autocomplete="off" autocapitalize="off"></label>
+    <label id="g-l2" hidden>Passphrase again<input class="field" id="g-pass2" type="password" autocomplete="off" autocapitalize="off"></label>
+    <p class="err" id="g-err" role="alert"></p>
+    <button class="primary" type="submit" id="g-go" hidden>Continue</button>
+    <button class="linkish" type="button" id="g-restore" hidden>Restore from a backup file instead</button>
+    <button class="linkish" type="button" id="g-cancel" hidden>Cancel</button>
+  </form>
+</div>
+
+<script>
+"use strict";
+const VERSION='1.0.0';
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wide=()=>matchMedia('(min-width:860px)').matches;
+document.addEventListener('touchstart',()=>{},{passive:true});
+const vp=$('board'),world=$('world'),svg=$('links'),mq=$('marquee'),main=$('main');
+const KIND={project:'Project',sub:'Sub-project',task:'Task'};
+const cam={x:20,y:40,k:1,tx:20,ty:40,tk:1};
+/* cards = live cards. attic = archived cards, kept for search. view = id of the open project, or null. */
+let cards=[],attic=[],tool='move',undoStack=[],view=null,sortBy='project',ready=false,query='',sfilter='all';
+const now=()=>Date.now();
+const uid=()=>crypto.randomUUID?crypto.randomUUID():now().toString(36)+Math.random().toString(36).slice(2);
+const page=()=>main.dataset.view;
+
+function make(title,kind,parent){const c={id:uid(),title,notes:'',due:'',crit:false,kind,parent:parent||null,status:'open',x:0,y:0,tx:0,ty:0,w:150,h:54,laid:false,c:now(),u:now(),sel:false,node:null,line:null};cards.push(c);return c;}
+const kids=c=>cards.filter(o=>o.parent===c.id);
+const byId=id=>cards.find(c=>c.id===id);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const fmtDue=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function meta(node,lead,c){node.replaceChildren(lead);if(c.kind!=='task')return;if(c.crit)node.append(' · ',el('em','','critical'));if(c.due){const late=c.status==='open'&&c.due<today();node.append(' · ');node.append(late?el('em','','overdue '+fmtDue(c.due)):'due '+fmtDue(c.due));}}
+function tree(c,out=[]){out.push(c);kids(c).forEach(k=>tree(k,out));return out;}
+const rootOf=c=>{while(c&&c.parent!=null)c=byId(c.parent);return c;};
+const current=()=>{const p=byId(view);return p?tree(p):[];};
+const where=c=>{if(c.parent==null)return c.kind==='task'?'Inbox':KIND[c.kind];const p=byId(c.parent),r=rootOf(c);if(!p||!r)return 'Archived project';return p===r?r.title:r.title+' / '+p.title;};
+
+/* ================= Storage: everything is encrypted on this device before it is written ================= */
+const DB=new Promise((res,rej)=>{const r=indexedDB.open('tree-of-life',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const idb=(mode,fn)=>DB.then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode),rq=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=tx.onabort=()=>rej(tx.error||new Error('Storage failed'));}));
+const kvGet=k=>idb('readonly',s=>s.get(k)),kvSet=(k,v)=>idb('readwrite',s=>s.put(v,k));
+const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s);};
+const unb64=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+let key=null,salt=null;
+async function derive(pass,slt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:slt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+const FIELDS=['id','title','notes','due','crit','kind','parent','status','tx','ty','w','h','laid','c','u','ag'];
+const pickF=c=>{const o={};FIELDS.forEach(f=>{if(c[f]!==undefined)o[f]=c[f];});return o;};
+const snapshot=()=>({v:1,cards:cards.map(pickF),attic:attic.map(pickF)});
+async function seal(){const iv=crypto.getRandomValues(new Uint8Array(12)),plain=new TextEncoder().encode(JSON.stringify(snapshot()));
+  return {v:1,salt,iv,data:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain)};}
+async function unseal(vault,k){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:vault.iv},k,vault.data)));}
+function adopt(state){
+  const live=o=>Object.assign({notes:'',due:'',crit:false,status:'open',w:150,h:54,laid:false,c:0,u:0},o,{x:o.tx||0,y:o.ty||0,tx:o.tx||0,ty:o.ty||0,sel:false,node:null,line:null});
+  world.querySelectorAll('.card').forEach(n=>n.remove());svg.replaceChildren();view=null;undoStack=[];
+  cards=(state.cards||[]).map(live);attic=(state.attic||[]).map(live);}
+let saveT=0,saving=Promise.resolve(),dirty=false;
+function scheduleSave(){if(!ready)return;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,400);}
+function flush(){clearTimeout(saveT);if(!dirty||!key)return saving;dirty=false;
+  saving=saving.then(seal).then(v=>kvSet('vault',v)).catch(err=>{dirty=true;say('Not saved: '+(err&&err.message||'storage error'));});return saving;}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});addEventListener('pagehide',flush);
+
+/* ================= DOM sync ================= */
+function sync(){
+  const cur=new Set(current()),nsel=cards.filter(c=>c.sel).length;
+  cards.forEach(c=>{const on=cur.has(c);
+    if(on&&!c.node){const d=el('div','card');d.append(el('span','k'),el('b'),el('span','d'),el('i','rz'));d._c=c;world.append(d);c.node=d;}
+    if(!on&&c.node){c.node.remove();c.node=null;c.sel=false;}
+    if(c.node){const n=c.node;n.dataset.kind=c.kind;n.dataset.status=c.status;n.style.width=c.w+'px';meta(n.children[0],KIND[c.kind]+(c.status==='done'?' · done':''),c);n.dataset.crit=c.kind==='task'&&c.crit?1:0;n.children[1].textContent=c.title;n.children[2].textContent=c.notes.trim();n.children[2].hidden=!c.notes.trim();n.classList.toggle('sel',c.sel);n.classList.toggle('one',c.sel&&nsel===1&&tool==='move');}
+    const need=!!c.node&&c.parent!=null&&!!byId(c.parent);
+    if(need&&!c.line){c.line=document.createElementNS('http://www.w3.org/2000/svg','line');svg.append(c.line);}
+    if(!need&&c.line){c.line.remove();c.line=null;}
+    c.cen=c.kind==='sub'||(need&&kids(byId(c.parent)).some(k=>k.kind==='sub'));
+  });
+  cards.forEach(c=>{if(c.node)c.h=c.node.offsetHeight||c.h;});
+  const inbox=cards.filter(c=>c.kind==='task'&&c.parent==null),ul=$('inbox');ul.replaceChildren();
+  inbox.slice().sort((a,b)=>b.c-a.c).forEach(c=>{const li=el('li'),b=el('button');b.type='button';const t=el('b','',c.title);if(c.status==='done')t.style.textDecoration='line-through';b.append(t);b.onclick=()=>openSheet(c);li.append(b);ul.append(li);});
+  $('inbox-empty').hidden=inbox.length>0;
+  const pl=$('projects'),projs=cards.filter(c=>c.kind==='project');pl.replaceChildren();$('proj-empty').hidden=projs.length>0;
+  projs.forEach(p=>{const t=tree(p).slice(1).filter(c=>c.kind==='task'),open=t.filter(c=>c.status==='open').length;
+    const li=el('li'),b=el('button');b.type='button';b.append(el('b','',p.title),el('small','',open+' open · '+(t.length-open)+' done'));b.setAttribute('aria-current',p.id===view);b.onclick=()=>setView(p.id);li.append(b);pl.append(li);});
+  renderList();renderSearch();
+  $('selbar').hidden=!nsel;$('sel-n').textContent=nsel+' selected';$('sel-edit').hidden=nsel!==1;
+  $('undo').disabled=!undoStack.length;const p=byId(view);$('ptitle').textContent=p?p.title:'';
+  $('note').textContent=!p?'Choose a project from the list, or add one.':tool==='move'?'One finger: move a card, or pan on empty space. Two fingers: pan and zoom. Hold a card: edit. Tap a card, then drag the blue dot to resize.':tool==='pan'?'One finger pans everywhere. Cards stay put.':'Tap cards or drag a box to select.';
+  scheduleSave();
+}
+function renderList(){
+  const open=cards.filter(c=>c.kind==='task'&&c.status==='open'),body=$('tl-body');$('n-open').textContent=open.length+' open';
+  if(page()!=='list')return;body.replaceChildren();
+  const row=c=>{const li=el('li'),t=el('button','tick'),b=el('button','row');t.type=b.type='button';t.setAttribute('aria-label','Mark done: '+c.title);
+    t.onclick=()=>{c.status='done';c.u=now();t.textContent='✓';sync();say('Marked done',()=>{c.status='open';c.u=now();sync();say('Reopened');});};
+    const sm=el('small');meta(sm,where(c),c);b.dataset.crit=c.crit?1:0;b.append(el('b','',c.title),sm);b.onclick=()=>openSheet(c);li.append(t,b);return li;};
+  const block=(title,list)=>{if(!list.length)return;if(title)body.append(el('h2','',title+' ('+list.length+')'));const ul=el('ul');list.forEach(c=>ul.append(row(c)));body.append(ul);};
+  if(!open.length){body.append(el('p','empty','Nothing open. Everything is done or archived.'));return;}
+  if(sortBy==='project'){block('Inbox',open.filter(c=>c.parent==null));cards.filter(c=>c.kind==='project').forEach(p=>block(p.title,open.filter(c=>c.parent!=null&&rootOf(c)===p)));}
+  else{const due=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.c-b.c,by={new:(a,b)=>b.c-a.c,az:(a,b)=>a.title.localeCompare(b.title),due,crit:(a,b)=>(b.crit-a.crit)||due(a,b)};block('',open.slice().sort(by[sortBy]));}
+}
+function renderSearch(){
+  if(page()!=='search')return;const body=$('sr-body');body.replaceChildren();
+  const words=query.toLowerCase().split(/\s+/).filter(Boolean);
+  const pool=[...cards.map(c=>[c,false]),...attic.map(c=>[c,true])].filter(([c,a])=>sfilter==='all'||(sfilter==='arch'?a:(!a&&c.status===sfilter&&c.kind==='task')));
+  const hits=pool.filter(([c])=>{const t=(c.title+'\n'+c.notes).toLowerCase();return words.every(w=>t.includes(w));}).sort((a,b)=>b[0].u-a[0].u);
+  if(!hits.length){body.append(el('p','empty',words.length?'Nothing matches.':'Nothing here yet.'));return;}
+  body.append(el('h2','',hits.length+(hits.length===1?' result':' results')+(hits.length>200?', showing the latest 200':'')));
+  const ul=el('ul');
+  hits.slice(0,200).forEach(([c,arch])=>{const li=el('li'),b=el('button','row');b.type='button';b.dataset.arch=arch?1:0;
+    const sm=el('small');meta(sm,(arch?'Archived':c.status==='done'?'Done':KIND[c.kind])+' · '+where(c),c);b.append(el('b','',c.title),sm);
+    if(c.notes.trim())b.append(el('small','snip',c.notes.trim().replace(/\s+/g,' ')));
+    li.append(b);
+    if(arch){const r=el('button','ghost','Restore');r.type='button';r.onclick=()=>{restore(c);sync();say('Restored');};li.append(r);b.onclick=()=>say('Archived. Restore it to edit.');}
+    else b.onclick=()=>reveal(c);
+    ul.append(li);});
+  body.append(ul);
+}
+function reveal(c){if(c.kind==='task'&&c.parent==null){openSheet(c);return;}const r=rootOf(c);if(!r)return;setView(r.id);cards.forEach(o=>o.sel=o===c);flyTo(c);sync();}
+
+/* Archive keeps the card and everything inside it, out of sight but searchable. */
+function archive(c){const gone=tree(c),t=now();gone.forEach(o=>{if(o.node)o.node.remove();if(o.line)o.line.remove();o.node=o.line=null;o.sel=false;o.ag=c.id;o.u=t;});
+  cards=cards.filter(o=>!gone.includes(o));attic.push(...gone);
+  if(gone.some(o=>o.id===view)){view=null;if(page()==='canvas')setView(null);}}
+function restore(c){const set=[c],grow=p=>attic.filter(o=>o.parent===p.id&&o.ag===c.ag).forEach(o=>{set.push(o);grow(o);});grow(c);
+  attic=attic.filter(o=>!set.includes(o));const ox=c.tx,oy=c.ty,t=now();set.forEach(o=>{delete o.ag;o.u=t;});cards.push(...set);
+  const p=c.parent!=null?byId(c.parent):null;
+  if(!p){c.parent=null;if(c.kind==='sub'){c.kind='project';c.laid=false;}}
+  else{const r=rootOf(p);if(r&&r.laid){placeUnder(c,p);const dx=c.tx-ox,dy=c.ty-oy;set.slice(1).forEach(o=>{o.tx+=dx;o.ty+=dy;o.x=o.tx;o.y=o.ty;});}}}
+function setView(id){resetPts();if(id==null&&wide()&&byId(view))id=view;view=id;undoStack=[];cards.forEach(c=>c.sel=false);main.dataset.view=id==null&&!wide()?'home':'canvas';sync();
+  const p=byId(id);if(!p)return;if(!p.laid){layout();p.laid=true;}fit();snapCam();sync();}
+function openPage(name){resetPts();main.dataset.view=name;sync();}
+
+/* ================= Undo for positions and sizes ================= */
+const snap=()=>{undoStack.push(current().map(c=>[c.id,c.tx,c.ty,c.w]));if(undoStack.length>20)undoStack.shift();};
+function undo(){const s=undoStack.pop();if(!s)return;s.forEach(([id,x,y,w])=>{const c=byId(id);if(c){c.tx=x;c.ty=y;c.w=w;}});sync();say('Restored');}
+
+/* ================= Layout ================= */
+function layout(){let cur=0;const root=byId(view);if(!root)return;
+  const lay=(n,y)=>{const ks=kids(n),subs=ks.filter(k=>k.kind==='sub'),leaves=ks.filter(k=>k.kind!=='sub'),start=cur;
+    subs.forEach(s=>lay(s,y+n.h+44));
+    if(leaves.length){const x=cur+(subs.length?0:16);let yy=y+n.h+(subs.length?44:22);leaves.forEach(l=>{l.tx=x;l.ty=yy;yy+=l.h+10;});cur=x+Math.max(...leaves.map(l=>l.w))+18;}
+    cur=Math.max(cur,start+n.w+18);
+    n.tx=subs.length?(start+cur-18-n.w)/2:start;n.ty=y;};
+  lay(root,0);}
+function tidy(){snap();layout();fit();}
+function fit(){const set=current();if(!set.length)return;
+  const x0=Math.min(...set.map(c=>c.tx)),y0=Math.min(...set.map(c=>c.ty)),x1=Math.max(...set.map(c=>c.tx+c.w)),y1=Math.max(...set.map(c=>c.ty+c.h));
+  const vw=vp.clientWidth,vh=vp.clientHeight-80,k=clamp(Math.min((vw-32)/(x1-x0),(vh-32)/(y1-y0)),.2,1.2);
+  cam.tk=k;cam.tx=vw/2-(x0+x1)/2*k;cam.ty=40+vh/2-(y0+y1)/2*k;}
+function zoomAt(p,f){const k=clamp(cam.tk*f,.2,3),wx=(p.x-cam.tx)/cam.tk,wy=(p.y-cam.ty)/cam.tk;cam.tk=k;cam.tx=p.x-wx*k;cam.ty=p.y-wy*k;}
+function placeUnder(c,p){const sib=kids(p).filter(o=>o!==c);c.tx=p.tx+16;c.ty=sib.length?Math.max(...sib.map(o=>o.ty+o.h))+10:p.ty+p.h+22;c.x=c.tx;c.y=p.ty;}
+function flyTo(c){const k=Math.max(cam.tk,.8);cam.tk=k;cam.tx=vp.clientWidth/2-(c.tx+c.w/2)*k;cam.ty=vp.clientHeight/2-(c.ty+c.h/2)*k;}
+function snapCam(){cam.x=cam.tx;cam.y=cam.ty;cam.k=cam.tk;cards.forEach(c=>{c.x=c.tx;c.y=c.ty;});}
+
+/* ================= Toast ================= */
+let toastTimer,toastUndo=null;
+function say(text,undoFn){$('toast-t').textContent=text;toastUndo=undoFn||null;$('toast-undo').hidden=!undoFn;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),undoFn?4500:2200);}
+$('toast-undo').onclick=()=>{if(toastUndo)toastUndo();};
+
+/* ================= Gestures ================= */
+const pts=new Map();let g=null,holdTimer=0;
+const resetPts=()=>{pts.clear();g=null;mq.hidden=true;clearTimeout(holdTimer);world.querySelectorAll('.lift').forEach(n=>n.classList.remove('lift'));};
+const local=e=>{const r=vp.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+const toWorld=p=>({x:(p.x-cam.x)/cam.k,y:(p.y-cam.y)/cam.k});
+const setSel=fn=>{cards.forEach(c=>c.sel=!!c.node&&fn(c));};
+['gesturestart','gesturechange'].forEach(t=>vp.addEventListener(t,e=>e.preventDefault()));
+vp.addEventListener('contextmenu',e=>e.preventDefault());
+vp.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.selbar'))return;
+  if(e.isPrimary||e.pointerType==='mouse')resetPts();
+  try{vp.setPointerCapture(e.pointerId);}catch(err){}
+  const p=local(e);pts.set(e.pointerId,p);clearTimeout(holdTimer);
+  if(pts.size===2){const [a,b]=[...pts.values()];mq.hidden=true;
+    if(g&&g.type==='drag'){g.start.forEach(([o,x,y])=>{o.x=o.tx=x;o.y=o.ty=y;});if(g.snapped)undoStack.pop();g.c.node.classList.remove('lift');}
+    g={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,w:toWorld({x:(a.x+b.x)/2,y:(a.y+b.y)/2}),k:cam.k};return;}
+  if(pts.size>2)return;
+  const hit=e.target.closest('.card'),c=hit&&hit._c;
+  if(c&&e.target.classList.contains('rz')){snap();g={type:'resize',p,c,w:c.w,moved:true};return;}
+  if(c&&tool==='move'){
+    const set=new Set(tree(c));if(c.sel)cards.filter(o=>o.sel).forEach(o=>tree(o).forEach(x=>set.add(x)));
+    g={type:'drag',p,moved:false,c,start:[...set].map(o=>[o,o.x,o.y])};
+    holdTimer=setTimeout(()=>{if(g&&g.type==='drag'&&!g.moved){g=null;openSheet(c);}},500);}
+  else if(tool==='select')g={type:'marquee',p,moved:false,c};
+  else g={type:'pan',p,x:cam.x,y:cam.y,moved:false};
+});
+vp.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;const p=local(e);pts.set(e.pointerId,p);if(!g)return;
+  if(g.type==='pinch'){if(pts.size<2)return;const [a,b]=[...pts.values()],k=clamp(g.k*Math.hypot(a.x-b.x,a.y-b.y)/g.d,.2,3),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    cam.k=cam.tk=k;cam.x=cam.tx=mx-g.w.x*k;cam.y=cam.ty=my-g.w.y*k;return;}
+  const dx=p.x-g.p.x,dy=p.y-g.p.y;
+  if(g.type==='resize'){g.c.w=Math.round(clamp(g.w+dx/cam.k,110,420));g.c.node.style.width=g.c.w+'px';g.c.h=g.c.node.offsetHeight;return;}
+  if(!g.moved){if(Math.hypot(dx,dy)<8)return;g.moved=true;clearTimeout(holdTimer);if(g.type==='drag'){snap();g.snapped=true;g.c.node.classList.add('lift');sync();}}
+  if(g.type==='pan'){cam.x=cam.tx=g.x+dx;cam.y=cam.ty=g.y+dy;}
+  else if(g.type==='drag')g.start.forEach(([o,x,y])=>{o.x=o.tx=x+dx/cam.k;o.y=o.ty=y+dy/cam.k;});
+  else{const x=Math.min(p.x,g.p.x),y=Math.min(p.y,g.p.y),w=Math.abs(dx),h=Math.abs(dy);
+    mq.hidden=false;mq.style.transform=`translate(${x}px,${y}px)`;mq.style.width=w+'px';mq.style.height=h+'px';
+    const a=toWorld({x,y}),b=toWorld({x:x+w,y:y+h});setSel(c=>c.x<b.x&&c.x+c.w>a.x&&c.y<b.y&&c.y+c.h>a.y);sync();}
+});
+const up=e=>{
+  pts.delete(e.pointerId);clearTimeout(holdTimer);if(!g)return;
+  if(g.type==='pinch'){if(pts.size<2)g=null;return;}
+  if(g.type==='drag'){g.c.node.classList.remove('lift');if(g.moved){const t=now();g.start.forEach(([o])=>o.u=t);}}
+  if(g.type==='resize')g.c.u=now();
+  if(!g.moved){
+    if(g.type==='drag'){const was=g.c.sel;setSel(o=>o===g.c&&!was);}
+    else if(g.type==='marquee'&&g.c)g.c.sel=!g.c.sel;
+    else setSel(()=>false);}
+  mq.hidden=true;g=null;sync();
+};
+vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);vp.addEventListener('lostpointercapture',up);
+addEventListener('blur',resetPts);document.addEventListener('visibilitychange',resetPts);
+vp.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zoomAt(local(e),Math.exp(-e.deltaY*.01));else{cam.tx-=e.deltaX;cam.ty-=e.deltaY;}},{passive:false});
+
+/* ================= Controls ================= */
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(o=>o.setAttribute('aria-pressed',o===b));resetPts();sync();});
+const mid=()=>({x:vp.clientWidth/2,y:vp.clientHeight/2});
+$('z-in').onclick=()=>zoomAt(mid(),1.35);$('z-out').onclick=()=>zoomAt(mid(),1/1.35);$('fit').onclick=()=>fit();
+$('tidy').onclick=()=>{if(!byId(view))return;tidy();const t=now();current().forEach(c=>c.u=t);sync();say('Tidied into a tree',()=>{undo();});};
+$('undo').onclick=undo;
+$('back').onclick=()=>setView(null);document.querySelectorAll('.tl-back').forEach(b=>b.onclick=()=>setView(null));
+$('open-list').onclick=()=>openPage('list');
+$('open-search').onclick=()=>{openPage('search');$('q').focus();};
+$('q').oninput=()=>{query=$('q').value;renderSearch();};
+document.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{sfilter=b.dataset.sf;document.querySelectorAll('[data-sf]').forEach(o=>o.setAttribute('aria-pressed',o===b));renderSearch();});
+$('sort').onchange=()=>{sortBy=$('sort').value;sync();};
+$('new-proj').onclick=()=>{const c=make('New project','project');sync();openSheet(c,true);};
+$('add-here').onclick=()=>{const root=byId(view);if(!root)return;const s=cards.filter(c=>c.sel),p=s.length===1?(s[0].kind==='task'?byId(s[0].parent):s[0]):root;
+  const c=make('New task','task',p.id);sync();placeUnder(c,p);sync();flyTo(c);openSheet(c,true);};
+$('cap-form').onsubmit=e=>{e.preventDefault();const v=$('cap').value.trim();if(!v)return;make(v,'task');$('cap').value='';sync();say('Saved to Inbox');};
+const selected=()=>cards.filter(c=>c.sel);
+$('sel-edit').onclick=()=>openSheet(selected()[0]);
+$('sel-done').onclick=()=>{const s=selected(),t=now();s.forEach(c=>{c.status='done';c.u=t;});setSel(()=>false);sync();say(s.length+' marked done');};
+$('sel-arch').onclick=()=>{const s=selected();s.forEach(c=>{if(cards.includes(c))archive(c);});sync();say('Archived. Find it in Search.');};
+
+/* ================= Edit sheet ================= */
+let editing=null;
+function openSheet(c,isNew){resetPts();editing=c;$('s-title').value=c.title;$('s-notes').value=c.notes;$('s-kind').value=c.kind;$('s-due').value=c.due;$('s-crit').checked=c.crit;fillParents();$('s-done').textContent=c.status==='done'?'Reopen':'Mark done';$('sheet-wrap').classList.add('open');if(isNew){$('s-title').focus();$('s-title').select();}}
+function fillParents(){const c=editing,sel=$('s-parent'),kind=$('s-kind').value,bad=tree(c);sel.replaceChildren();
+  $('s-parent-l').hidden=kind==='project';$('s-task-only').hidden=kind!=='task';
+  if(kind==='task')sel.append(new Option('Inbox (no project yet)',''));
+  cards.filter(o=>o.kind==='project').forEach(p=>{if(!bad.includes(p))sel.append(new Option(p.title,p.id));
+    if(kind==='task')kids(p).filter(k=>k.kind==='sub'&&!bad.includes(k)).forEach(s=>sel.append(new Option('  · '+s.title,s.id)));});
+  sel.value=c.parent!=null&&[...sel.options].some(o=>o.value===c.parent)?c.parent:(sel.options[0]?sel.options[0].value:'');}
+$('s-kind').onchange=fillParents;
+const closeSheet=()=>{$('sheet-wrap').classList.remove('open');editing=null;if(document.activeElement)document.activeElement.blur();};
+$('scrim').onclick=closeSheet;
+$('sheet').onsubmit=e=>{e.preventDefault();const c=editing;if(!c)return;
+  const kind=$('s-kind').value,pv=$('s-parent').value,parent=kind==='project'?null:(pv===''?null:pv);
+  if(kind==='sub'&&parent==null){say('Add a project first');return;}
+  c.title=$('s-title').value.trim()||c.title;c.notes=$('s-notes').value;c.due=$('s-due').value;c.crit=$('s-crit').checked;c.u=now();
+  const moved=parent!==c.parent||kind!==c.kind,wasView=c.id===view;c.kind=kind;c.parent=parent;
+  if(kind!=='sub')kids(c).filter(k=>k.kind==='sub').forEach(k=>k.kind='task');
+  if(kind==='project'&&moved)c.laid=false;
+  closeSheet();sync();
+  const p=parent!=null?byId(parent):null;
+  if(moved&&p){const r=rootOf(p);if(r.laid){placeUnder(c,p);if(r.id===view)flyTo(c);}say('Moved into '+p.title);}
+  else say('Saved');
+  if(wasView&&kind!=='project'){view=null;setView(null);}else sync();};
+$('s-done').onclick=()=>{editing.status=editing.status==='done'?'open':'done';editing.u=now();closeSheet();sync();say('Saved');};
+$('s-arch').onclick=()=>{const c=editing;closeSheet();archive(c);sync();say('Archived. Find it in Search.');};
+
+/* ================= Backup ================= */
+const closeBackup=()=>$('backup-wrap').classList.remove('open');
+$('b-scrim').onclick=closeBackup;
+$('open-backup').onclick=async()=>{$('backup-wrap').classList.add('open');let kept='unknown';try{kept=navigator.storage&&navigator.storage.persisted?(await navigator.storage.persisted()?'yes':'not guaranteed'):'unknown';}catch(e){}
+  $('b-info').textContent=cards.length+' cards, '+attic.length+' archived. Protected from automatic clearing: '+kept+'. Version '+VERSION+'.';};
+$('b-export').onclick=async()=>{try{dirty=true;await flush();const v=await kvGet('vault');
+    const out=JSON.stringify({app:'tree-of-life',v:1,exported:new Date().toISOString(),salt:b64(v.salt),iv:b64(v.iv),data:b64(v.data)});
+    const name='tree-of-life-backup-'+today()+'.json',file=new File([out],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});say('Backup handed to the share sheet');return;}catch(e){if(e.name==='AbortError')return;}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('Backup file saved');
+  }catch(e){say('Backup failed: '+(e&&e.message||'error'));}};
+$('b-import').onclick=()=>{pickFile(true);};
+function pickFile(cancellable){const f=$('b-file');f.value='';f.onchange=async()=>{const file=f.files[0];if(!file)return;
+    try{const o=JSON.parse(await file.text());if(o.app!=='tree-of-life'||!o.salt||!o.iv||!o.data)throw new Error('bad');
+      closeBackup();gate('unlock',{v:1,salt:unb64(o.salt),iv:unb64(o.iv),data:unb64(o.data).buffer},cancellable,true);}
+    catch(e){const m='That file is not a Tree of Life backup.';if($('gate').hidden)say(m);else $('g-err').textContent=m;}};f.click();}
+
+/* ================= Setup and unlock ================= */
+let gateMode='',gateVault=null;
+function gate(mode,vault,cancellable,fromFile){gateMode=mode;gateVault=vault||null;$('gate').hidden=false;$('g-err').textContent='';$('g-pass').value='';$('g-pass2').value='';
+  $('g-l1').hidden=false;$('g-go').hidden=false;$('g-go').disabled=false;$('g-l2').hidden=mode!=='setup';$('g-restore').hidden=mode!=='setup';$('g-cancel').hidden=!cancellable;
+  if(mode==='setup'){$('g-title').textContent='Create your passphrase';$('g-go').textContent='Create';
+    $('g-text').textContent='Your tasks are encrypted on this device with this passphrase. You type it once now. You will need it again only to set up another device or open a backup. It cannot be recovered or reset, so write it down somewhere safe. Use at least 10 characters; several unrelated words work well.';}
+  else{$('g-title').textContent=fromFile?'Open the backup':'Enter your passphrase';$('g-go').textContent='Unlock';
+    $('g-text').textContent=fromFile?'Enter the passphrase that was in use when this backup was made. It will replace what is on this device.':'This device needs your passphrase to open your tasks.';}
+  $('g-pass').setAttribute('autocomplete',mode==='setup'?'new-password':'current-password');}
+$('g-restore').onclick=()=>pickFile(false);
+$('g-cancel').onclick=()=>{$('gate').hidden=true;};
+$('gate-form').onsubmit=async e=>{e.preventDefault();const pass=$('g-pass').value,err=$('g-err');err.textContent='';
+  if(gateMode==='setup'){if(pass.length<10){err.textContent='Use at least 10 characters.';return;}if(pass!==$('g-pass2').value){err.textContent='The two entries do not match.';return;}}
+  if(!pass)return;$('g-go').disabled=true;$('g-go').textContent='Working…';
+  try{
+    if(gateMode==='setup'){salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pass,salt);await kvSet('salt',salt);await kvSet('key',key);start();}
+    else{const k=await derive(pass,gateVault.salt);let state;
+      try{state=await unseal(gateVault,k);}catch(x){err.textContent='That passphrase does not match.';$('g-go').disabled=false;$('g-go').textContent='Unlock';return;}
+      key=k;salt=gateVault.salt;await kvSet('salt',salt);await kvSet('key',key);await kvSet('vault',gateVault);adopt(state);start();say('Unlocked');}
+  }catch(x){err.textContent='Could not set up storage on this device: '+(x&&x.message||'error');$('g-go').disabled=false;$('g-go').textContent='Try again';}
+};
+function start(){ready=true;$('gate').hidden=true;main.dataset.view='home';
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  sync();const first=cards.find(c=>c.kind==='project');if(wide()&&first)setView(first.id);}
+async function boot(){
+  try{if(!window.crypto||!crypto.subtle||!window.indexedDB)throw new Error('This browser cannot encrypt or store data here.');
+    key=await kvGet('key');salt=await kvGet('salt');const vault=await kvGet('vault');
+    if(key&&vault){try{adopt(await unseal(vault,key));return start();}catch(e){key=null;}}
+    if(vault)return gate('unlock',vault);
+    if(key&&salt)return start();
+    gate('setup');
+  }catch(e){$('g-title').textContent='Cannot open';$('g-text').textContent=(e&&e.message)||'Storage is unavailable.';}
+}
+
+/* ================= Keyboard: the page stays still, only the capture bar sits on the keyboard ================= */
+const vv=window.visualViewport;let fullH=innerHeight,fullBody=0,lastW=innerWidth;
+function fitKB(){
+  if(innerWidth!==lastW){lastW=innerWidth;fullH=innerHeight;fullBody=0;}
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+  const shrunk=typing&&innerHeight<fullH-120;
+  if(!shrunk){document.body.style.height='';fullH=Math.max(fullH,innerHeight);fullBody=document.body.offsetHeight;}
+  else if(fullBody)document.body.style.height=fullBody+'px';
+  const top=vv?vv.offsetTop:0,kb=vv?Math.max(0,innerHeight-vv.height-top):0,on=kb>120||shrunk;
+  document.body.classList.toggle('kb',on);
+  document.documentElement.style.setProperty('--kb',(kb>120?kb:0)+'px');
+  document.documentElement.style.setProperty('--shift',(kb>120?top:0)+'px');
+  if(on)endPre();
+}
+/* iOS slides the page up when the focused field would sit under the keyboard. So the field takes focus while parked
+   at the top of the screen, where nothing needs to move, and drops onto the keyboard once the keyboard is up. */
+const capEl=$('cap'),dockEl=document.querySelector('.dock');let preT=0;
+function endPre(){clearTimeout(preT);if(dockEl.classList.contains('pre')){dockEl.classList.remove('pre');scrollTo(0,0);}}
+capEl.addEventListener('touchend',e=>{if(document.activeElement===capEl)return;e.preventDefault();dockEl.classList.add('pre');capEl.focus({preventScroll:true});clearTimeout(preT);preT=setTimeout(endPre,800);});
+capEl.addEventListener('blur',endPre);
+addEventListener('resize',fitKB);document.addEventListener('focusin',fitKB);document.addEventListener('focusout',()=>setTimeout(fitKB,60));
+if(vv){vv.addEventListener('resize',fitKB);vv.addEventListener('scroll',fitKB);}
+fitKB();
+
+/* ================= Frame: ease camera and cards toward targets ================= */
+(function frame(){
+  const e=reduced()?1:.2;
+  cam.x+=(cam.tx-cam.x)*e;cam.y+=(cam.ty-cam.y)*e;cam.k+=(cam.tk-cam.k)*e;
+  world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;world.classList.toggle('far',cam.k<.45);
+  cards.forEach(c=>{if(!c.node)return;c.x+=(c.tx-c.x)*e;c.y+=(c.ty-c.y)*e;c.node.style.transform=`translate(${c.x}px,${c.y}px)`;
+    if(c.line){const p=byId(c.parent);if(p){c.line.setAttribute('x1',p.x+(c.cen?p.w/2:8));c.line.setAttribute('y1',p.y+p.h);c.line.setAttribute('x2',c.x+(c.cen?c.w/2:0));c.line.setAttribute('y2',c.y+(c.cen?0:Math.min(c.h/2,27)));}}});
+  requestAnimationFrame(frame);
+})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
+</script>
