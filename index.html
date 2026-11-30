@@ -50,6 +50,8 @@ button:active{transform:scale(.94)}
 body.kb .dock{padding-bottom:8px}
 .dock{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:15}
 html{overflow:hidden}
+.dock{transition:opacity .15s}
+.dock.pre{top:env(safe-area-inset-top,0px);bottom:auto;opacity:0;pointer-events:none;transition:none}
 .main{margin-bottom:calc(61px + env(safe-area-inset-bottom,0px))}
 .top,.main{transform:translateY(var(--shift,0px))}
 .tl{overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -152,7 +154,7 @@ html{overflow:hidden}
 <body>
 
 <header class="top gut">
-  <div class="brand"><b>Tree of Life</b><span>Prototype 5 · examples · not saved</span></div>
+  <div class="brand"><b>Tree of Life</b><span>Prototype 6 · examples · not saved</span></div>
 </header>
 
 <div class="main" id="main" data-view="home">
@@ -442,9 +444,17 @@ function fitKB(){
   document.body.classList.toggle('kb',on);
   document.documentElement.style.setProperty('--kb',(kb>120?kb:0)+'px');
   document.documentElement.style.setProperty('--shift',(kb>120?top:0)+'px');
+  if(on)endPre();
 }
-addEventListener('resize',fitKB);document.addEventListener('focusin',fitKB);document.addEventListener('focusout',()=>setTimeout(fitKB,60));
+/* iOS slides the page up when the focused field would sit under the keyboard. So the field takes focus while parked
+   at the top of the screen, where nothing needs to move, and drops onto the keyboard once the keyboard is up. */
+const capEl=$('cap'),dockEl=document.querySelector('.dock');let preT=0;
+function endPre(){clearTimeout(preT);if(dockEl.classList.contains('pre')){dockEl.classList.remove('pre');scrollTo(0,0);}}
+capEl.addEventListener('touchend',e=>{if(document.activeElement===capEl)return;e.preventDefault();dockEl.classList.add('pre');capEl.focus({preventScroll:true});clearTimeout(preT);preT=setTimeout(endPre,800);});
+capEl.addEventListener('blur',endPre);
+{addEventListener('resize',fitKB);document.addEventListener('focusin',fitKB);document.addEventListener('focusout',()=>setTimeout(fitKB,60));
 if(vv){vv.addEventListener('resize',fitKB);vv.addEventListener('scroll',fitKB);}
+}
 fitKB();
 
 /* ---- Frame: ease camera and cards toward targets ---- */
